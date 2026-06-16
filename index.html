@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Cloud Solutions | SoccerAdmin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#15803d',
+                        primaryLight: '#22c55e',
+                        secondary: '#eab308',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .sidebar-transition { transition: transform 0.3s ease-in-out; }
+        
+        /* Ocultar secciones por defecto para el SPA router */
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos para el sistema de notificaciones (Toasts) */
+        #toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            min-width: 250px; padding: 15px 20px; border-radius: 8px; color: white; font-weight: 500;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: flex; align-items: center; justify-content: space-between;
+            animation: slideInRight 0.3s forwards, fadeOut 0.3s 3s forwards;
+        }
+        .toast.success { background-color: #15803d; border-left: 4px solid #14532d; }
+        .toast.error { background-color: #dc2626; border-left: 4px solid #7f1d1d; }
+        
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex h-screen overflow-hidden font-sans">
+
+    <!-- Contenedor de Notificaciones -->
+    <div id="toast-container"></div>
+
+    <!-- Modales Globales (Ocultos por defecto) -->
+    <div id="globalModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100">
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-800">Título del Modal</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div id="modalBody" class="p-6">
+                <!-- El contenido del formulario se inyecta aquí con JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay para móvil -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar / Menú Lateral -->
+    <aside id="sidebar" class="bg-dark text-gray-300 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full lg:relative lg:translate-x-0 z-30 sidebar-transition shadow-xl flex flex-col">
+        <div class="h-16 flex items-center justify-center bg-darker text-white text-xl font-bold border-b border-gray-800">
+            <i class="fas fa-futbol text-primaryLight mr-2"></i> SoccerAdmin
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1" id="nav-menu">
+                <li>
+                    <a href="#" onclick="navigate('dashboard')" data-target="dashboard" class="nav-link flex items-center px-6 py-3 bg-gray-800 text-white border-l-4 border-primaryLight">
+                        <i class="fas fa-chart-pie w-6 text-center mr-2"></i> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('alumnos')" data-target="alumnos" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
+                        <i class="fas fa-users w-6 text-center mr-2"></i> Gestión de Alumnos
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('asistencia')" data-target="asistencia" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
+                        <i class="fas fa-clipboard-user w-6 text-center mr-2"></i> Control Asistencia
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('pagos')" data-target="pagos" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
+                        <i class="fas fa-file-invoice-dollar w-6 text-center mr-2"></i> Pagos y Mensualidades
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('categorias')" data-target="categorias" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors border-l-4 border-transparent">
+                        <i class="fas fa-layer-group w-6 text-center mr-2"></i> Categorías
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('entrenadores')" data-target="entrenadores" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
+                        <i class="fas fa-whistle w-6 text-center mr-2"></i> Entrenadores
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('horarios')" data-target="horarios" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
+                        <i class="fas fa-calendar-alt w-6 text-center mr-2"></i> Horarios
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="navigate('reportes')" data-target="reportes" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
+                        <i class="fas fa-chart-line w-6 text-center mr-2"></i> Reportes
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 bg-darker border-t border-gray-800 text-sm text-center text-gray-500">
+            &copy; 2026 New Cloud Solutions
+        </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-white shadow-sm flex items-center justify-between px-4 lg:px-8 z-10 flex-shrink-0">
+            <div class="flex items-center">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-gray-700 focus:outline-none lg:hidden mr-4">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <h1 class="text-xl font-semibold text-gray-800 hidden sm:block" id="page-title">Dashboard</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="relative text-gray-500 hover:text-primary transition-colors">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">2</span>
+                </button>
+                <div class="flex items-center border-l pl-4 ml-2 border-gray-200 cursor-pointer">
+                    <img src="https://ui-avatars.com/api/?name=Jhon+A&background=15803d&color=fff" alt="Avatar" class="h-8 w-8 rounded-full">
+                    <span class="ml-2 text-sm font-medium text-gray-700 hidden md:block">Jhon Ambuila</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Área de contenido con scroll (Router SPA) -->
+        <div class="flex-1 overflow-y-auto p-4 lg:p-8 relative bg-gray-50">
+            
+            <section id="view-dashboard" class="view-section active">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800">Hola, Jhon</h2>
+                    <p class="text-gray-500 text-sm">Resumen de tu escuela de fútbol.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 mb-1">Total Alumnos</p>
+                            <h3 class="text-3xl font-bold text-gray-800" id="dash-total-alumnos">0</h3>
+                        </div>
+                        <div class="h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 text-xl"><i class="fas fa-users"></i></div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 mb-1">Categorías Activas</p>
+                            <h3 class="text-3xl font-bold text-gray-800" id="dash-total-cats">0</h3>
+                        </div>
+                        <div class="h-12 w-12 rounded-full bg-green-50 flex items-center justify-center text-green-600 text-xl"><i class="fas fa-layer-group"></i></div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 mb-1">Recaudado (Mes)</p>
+                            <h3 class="text-2xl font-bold text-gray-800" id="dash-ingresos">$0</h3>
+                        </div>
+                        <div class="h-12 w-12 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600 text-xl"><i class="fas fa-dollar-sign"></i></div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 mb-1">Entrenadores</p>
+                            <h3 class="text-3xl font-bold text-gray-800" id="dash-entrenadores">0</h3>
+                        </div>
+                        <div class="h-12 w-12 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 text-xl"><i class="fas fa-whistle"></i></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Evolución de Ingresos</h3>
+                        <div class="relative h-64 w-full"><canvas id="ingresosChart"></canvas></div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Últimos Pagos Registrados</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead>
+                                    <tr class="text-gray-500 border-b"><th class="pb-2">Alumno</th><th class="pb-2">Monto</th><th class="pb-2">Fecha</th></tr>
+                                </thead>
+                                <tbody id="dash-pagos-table" class="divide-y divide-gray-50">
+                                    <!-- Llenado por JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-categorias" class="view-section">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Categorías Deportivas</h2>
+                    <button onclick="openFormCategoria()" class="bg-primary hover:bg-primaryLight text-white px-4 py-2 rounded-lg font-medium transition shadow">
+                        <i class="fas fa-plus mr-2"></i> Nueva Categoría
+                    </button>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 text-gray-500 text-sm uppercase">
+                            <tr><th class="p-4">ID</th><th class="p-4">Nombre</th><th class="p-4">Descripción</th><th class="p-4 text-right">Acciones</th></tr>
+                        </thead>
+                        <tbody id="table-categorias" class="divide-y divide-gray-100 text-sm">
+                            <!-- JS inyecta datos aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="view-entrenadores" class="view-section">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Plantilla de Entrenadores</h2>
+                    <button onclick="openFormEntrenador()" class="bg-primary hover:bg-primaryLight text-white px-4 py-2 rounded-lg font-medium transition shadow">
+                        <i class="fas fa-plus mr-2"></i> Añadir Entrenador
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="grid-entrenadores">
+                    <!-- JS inyecta tarjetas aquí -->
+                </div>
+            </section>
+
+            <section id="view-alumnos" class="view-section">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Directorio de Alumnos</h2>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <input type="text" id="search-alumno" placeholder="Buscar alumno..." class="border border-gray-300 rounded-lg px-4 py-2 text-sm flex-1 focus:ring-primary focus:border-primary">
+                        <button onclick="openFormAlumno()" class="bg-primary hover:bg-primaryLight text-white px-4 py-2 rounded-lg font-medium transition shadow whitespace-nowrap">
+                            <i class="fas fa-user-plus mr-2"></i> Inscribir
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 text-gray-500 text-sm uppercase">
+                                <tr><th class="p-4">Alumno</th><th class="p-4">Documento</th><th class="p-4">Categoría</th><th class="p-4">Estado</th><th class="p-4 text-right">Acciones</th></tr>
+                            </thead>
+                            <tbody id="table-alumnos" class="divide-y divide-gray-100 text-sm">
+                                <!-- JS inyecta datos aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-asistencia" class="view-section">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Control de Asistencia</h2>
+                
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Fecha de Entrenamiento</label>
+                            <input type="date" id="asist-fecha" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Seleccionar Categoría</label>
+                            <select id="asist-categoria" onchange="cargarListaAsistencia()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary">
+                                <option value="">Seleccione...</option>
+                                <!-- JS llena esto -->
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="cargarListaAsistencia()" class="w-full bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg font-medium transition">
+                                <i class="fas fa-search mr-2"></i> Cargar Lista
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hidden" id="panel-lista-asistencia">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 text-gray-500 text-sm uppercase">
+                            <tr><th class="p-4">Alumno</th><th class="p-4 text-center">Estado de Asistencia</th></tr>
+                        </thead>
+                        <tbody id="table-asistencia" class="divide-y divide-gray-100 text-sm">
+                            <!-- JS -->
+                        </tbody>
+                    </table>
+                    <div class="p-4 bg-gray-50 border-t flex justify-end">
+                        <button onclick="guardarAsistencia()" class="bg-primary hover:bg-primaryLight text-white px-6 py-2 rounded-lg font-medium transition shadow">
+                            <i class="fas fa-save mr-2"></i> Guardar Asistencia
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-pagos" class="view-section">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Pagos y Mensualidades</h2>
+                    <button onclick="showToast('Módulo de recaudos en construcción para v2', 'success')" class="bg-primary hover:bg-primaryLight text-white px-4 py-2 rounded-lg font-medium transition shadow">
+                        <i class="fas fa-plus mr-2"></i> Registrar Pago
+                    </button>
+                </div>
+                <div class="p-8 text-center bg-white border rounded-xl shadow-sm">
+                    <i class="fas fa-file-invoice-dollar text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-gray-700">Módulo Financiero</h3>
+                    <p class="text-gray-500 mt-2">Aquí gestionarás facturación, abonos y control de morosos. (Demostración UI)</p>
+                </div>
+            </section>
+
+            <section id="view-horarios" class="view-section">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Horarios de Entrenamiento</h2>
+                <div class="p-8 text-center bg-white border rounded-xl shadow-sm">
+                    <i class="fas fa-calendar-alt text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-gray-700">Calendario Semanal</h3>
+                    <p class="text-gray-500 mt-2">Interfaz gráfica de calendario drag & drop en desarrollo.</p>
+                </div>
+            </section>
+
+            <section id="view-reportes" class="view-section">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Generador de Reportes</h2>
+                <div class="p-8 text-center bg-white border rounded-xl shadow-sm">
+                    <i class="fas fa-chart-bar text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-bold text-gray-700">Inteligencia de Negocio</h3>
+                    <p class="text-gray-500 mt-2">Exportación a PDF y Excel de indicadores clave.</p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // --- 1. BASE DE DATOS EN MEMORIA (Estado Inicial Simulado) ---
+        const appDB = {
+            categorias: [
+                { id: 1, nombre: 'Sub-8', desc: 'Niños de 7 y 8 años' },
+                { id: 2, nombre: 'Sub-10', desc: 'Niños de 9 y 10 años' },
+                { id: 3, nombre: 'Sub-12', desc: 'Niños de 11 y 12 años' }
+            ],
+            entrenadores: [
+                { id: 1, nombre: 'Carlos Ruiz', especialidad: 'Formación Base', tel: '3001234567' },
+                { id: 2, nombre: 'Profe Mario', especialidad: 'Táctica', tel: '3109876543' }
+            ],
+            alumnos: [
+                { id: 1, nombre: 'Mateo Ríos', doc: '100123', categoriaId: 2, estado: 'Activo' },
+                { id: 2, nombre: 'Santiago López', doc: '100124', categoriaId: 1, estado: 'Activo' },
+                { id: 3, nombre: 'David Gómez', doc: '100125', categoriaId: 3, estado: 'Inactivo' },
+                { id: 4, nombre: 'Camilo Pérez', doc: '100126', categoriaId: 2, estado: 'Activo' }
+            ],
+            pagos: [
+                { id: 1, alumnoId: 1, monto: 80000, fecha: '2026-06-10' },
+                { id: 2, alumnoId: 2, monto: 80000, fecha: '2026-06-12' }
+            ],
+            asistencias: [] // Array de { fecha, alumnoId, estado }
+        };
+
+        let chartInstance = null; // Para destruir la gráfica anterior si existe
+
+        // Inicialización al cargar la página
+        document.addEventListener("DOMContentLoaded", () => {
+            // Establecer fecha de hoy en el campo de asistencia
+            document.getElementById('asist-fecha').valueAsDate = new Date();
+            
+            // Navegar a la vista inicial
+            navigate('dashboard');
+        });
+
+        // --- 2. SISTEMA DE NOTIFICACIONES (Toasts) ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            
+            toast.innerHTML = `
+                <div class="flex items-center"><i class="fas ${icon} mr-2"></i> ${message}</div>
+                <button onclick="this.parentElement.remove()" class="text-white hover:text-gray-200"><i class="fas fa-times"></i></button>
+            `;
+            container.appendChild(toast);
+            
+            // Auto eliminar después de 3.3s (animación css dura 3s)
+            setTimeout(() => {
+                if (toast.parentElement) toast.remove();
+            }, 3300);
+        }
+
+        // --- 3. MOTOR DE NAVEGACIÓN (SPA Router) ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function navigate(viewId) {
+            // Actualizar UI del Sidebar
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('bg-gray-800', 'text-white', 'border-primaryLight');
+                link.classList.add('border-transparent');
+                link.classList.remove('border-l-4'); // clean up old active state
+            });
+            const activeLink = document.querySelector(`[data-target="${viewId}"]`);
+            if(activeLink) {
+                activeLink.classList.add('bg-gray-800', 'text-white', 'border-l-4', 'border-primaryLight');
+                activeLink.classList.remove('border-transparent');
+                // Actualizar título de la página
+                document.getElementById('page-title').innerText = activeLink.innerText.trim();
+            }
+
+            // Ocultar todas las vistas y mostrar la seleccionada
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`view-${viewId}`).classList.add('active');
+
+            // Cerrar sidebar en móvil si está abierto
+            if(window.innerWidth < 1024) toggleSidebar();
+
+            // Ejecutar lógica específica de la vista cargada
+            if (viewId === 'dashboard') renderDashboard();
+            if (viewId === 'categorias') renderCategorias();
+            if (viewId === 'entrenadores') renderEntrenadores();
+            if (viewId === 'alumnos') renderAlumnos();
+            if (viewId === 'asistencia') renderFiltrosAsistencia();
+        }
+
+        // --- 4. SISTEMA DE MODALES ---
+        function openModal(title, contentHtml) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalBody').innerHTML = contentHtml;
+            document.getElementById('globalModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('globalModal').classList.add('hidden');
+            document.getElementById('modalBody').innerHTML = '';
+        }
+
+        // --- 5. LÓGICA POR MÓDULOS ---
+
+        /* === DASHBOARD === */
+        function renderDashboard() {
+            // Actualizar KPIs
+            document.getElementById('dash-total-alumnos').innerText = appDB.alumnos.filter(a => a.estado === 'Activo').length;
+            document.getElementById('dash-total-cats').innerText = appDB.categorias.length;
+            document.getElementById('dash-entrenadores').innerText = appDB.entrenadores.length;
+            
+            // Sumar pagos
+            const totalPagos = appDB.pagos.reduce((sum, p) => sum + p.monto, 0);
+            document.getElementById('dash-ingresos').innerText = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(totalPagos);
+
+            // Tabla últimos pagos
+            const tbody = document.getElementById('dash-pagos-table');
+            tbody.innerHTML = appDB.pagos.slice(-3).reverse().map(p => {
+                const alumno = appDB.alumnos.find(a => a.id === p.alumnoId);
+                const montoFormat = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits:0 }).format(p.monto);
+                return `<tr>
+                    <td class="py-2 font-medium">${alumno ? alumno.nombre : 'Desc'}</td>
+                    <td class="py-2 text-green-600 font-bold">${montoFormat}</td>
+                    <td class="py-2 text-gray-500">${p.fecha}</td>
+                </tr>`;
+            }).join('');
+
+            // Gráfica Chart.js
+            if(chartInstance) chartInstance.destroy();
+            const ctx = document.getElementById('ingresosChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Ingresos COP',
+                        data: [1200000, 1500000, 1100000, 1800000, 2000000, totalPagos],
+                        borderColor: '#15803d', backgroundColor: 'rgba(21, 128, 61, 0.1)',
+                        fill: true, tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: {display: false} } }
+            });
+        }
+
+        /* === CATEGORÍAS (CRUD) === */
+        function renderCategorias() {
+            const tbody = document.getElementById('table-categorias');
+            tbody.innerHTML = appDB.categorias.map(cat => `
+                <tr class="hover:bg-gray-50">
+                    <td class="p-4 font-mono text-gray-500">#${cat.id}</td>
+                    <td class="p-4 font-bold text-gray-800">${cat.nombre}</td>
+                    <td class="p-4 text-gray-600">${cat.desc}</td>
+                    <td class="p-4 text-right">
+                        <button onclick="eliminarCategoria(${cat.id})" class="text-red-500 hover:text-red-700 bg-red-50 p-2 rounded"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            if(appDB.categorias.length === 0) tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-500">No hay categorías.</td></tr>`;
+        }
+
+        function openFormCategoria() {
+            const html = `
+                <form id="formCat" onsubmit="guardarCategoria(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre Categoria</label>
+                        <input type="text" id="catNombre" required class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-primary focus:border-primary" placeholder="Ej: Sub-14">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+                        <input type="text" id="catDesc" class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-primary focus:border-primary" placeholder="Ej: Niños de 13 y 14 años">
+                    </div>
+                    <button type="submit" class="w-full bg-primary hover:bg-primaryLight text-white py-2 rounded-lg font-bold transition">Guardar</button>
+                </form>
+            `;
+            openModal('Nueva Categoría', html);
+        }
+
+        function guardarCategoria(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('catNombre').value;
+            const desc = document.getElementById('catDesc').value;
+            const newId = appDB.categorias.length > 0 ? Math.max(...appDB.categorias.map(c=>c.id)) + 1 : 1;
+            
+            appDB.categorias.push({ id: newId, nombre, desc });
+            closeModal();
+            showToast('Categoría creada exitosamente');
+            renderCategorias();
+        }
+
+        function eliminarCategoria(id) {
+            // Verificar si hay alumnos en esta categoria
+            if(appDB.alumnos.some(a => a.categoriaId === id)) {
+                showToast('No se puede eliminar: Hay alumnos inscritos en esta categoría.', 'error');
+                return;
+            }
+            appDB.categorias = appDB.categorias.filter(c => c.id !== id);
+            showToast('Categoría eliminada');
+            renderCategorias();
+        }
+
+        /* === ENTRENADORES === */
+        function renderEntrenadores() {
+            const grid = document.getElementById('grid-entrenadores');
+            grid.innerHTML = appDB.entrenadores.map(e => `
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
+                    <img src="https://ui-avatars.com/api/?name=${e.nombre.replace(' ','+')}&background=eab308&color=fff" class="w-16 h-16 rounded-full">
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-lg">${e.nombre}</h3>
+                        <p class="text-xs text-primary font-semibold mb-1">${e.especialidad}</p>
+                        <p class="text-sm text-gray-500"><i class="fas fa-phone mr-1"></i> ${e.tel}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openFormEntrenador() {
+            const html = `
+                <form id="formEntrenador" onsubmit="guardarEntrenador(event)">
+                    <div class="mb-3"><label class="block text-sm text-gray-700">Nombre</label><input type="text" id="eNombre" required class="w-full border rounded px-3 py-2"></div>
+                    <div class="mb-3"><label class="block text-sm text-gray-700">Especialidad</label><input type="text" id="eEsp" required class="w-full border rounded px-3 py-2"></div>
+                    <div class="mb-4"><label class="block text-sm text-gray-700">Teléfono</label><input type="text" id="eTel" required class="w-full border rounded px-3 py-2"></div>
+                    <button type="submit" class="w-full bg-primary hover:bg-primaryLight text-white py-2 rounded-lg font-bold">Registrar</button>
+                </form>
+            `;
+            openModal('Nuevo Entrenador', html);
+        }
+
+        function guardarEntrenador(e) {
+            e.preventDefault();
+            const newId = appDB.entrenadores.length > 0 ? Math.max(...appDB.entrenadores.map(x=>x.id)) + 1 : 1;
+            appDB.entrenadores.push({
+                id: newId,
+                nombre: document.getElementById('eNombre').value,
+                especialidad: document.getElementById('eEsp').value,
+                tel: document.getElementById('eTel').value
+            });
+            closeModal();
+            showToast('Entrenador registrado');
+            renderEntrenadores();
+        }
+
+        /* === ALUMNOS (CRUD con dependencia de Categoría) === */
+        function renderAlumnos() {
+            const tbody = document.getElementById('table-alumnos');
+            // Buscador simple
+            const term = document.getElementById('search-alumno')?.value.toLowerCase() || '';
+            
+            const filtrados = appDB.alumnos.filter(a => a.nombre.toLowerCase().includes(term) || a.doc.includes(term));
+
+            tbody.innerHTML = filtrados.map(a => {
+                const cat = appDB.categorias.find(c => c.id === a.categoriaId);
+                const catNombre = cat ? cat.nombre : 'Sin asignar';
+                const badgeClass = a.estado === 'Activo' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700';
+                
+                return `
+                <tr class="hover:bg-gray-50">
+                    <td class="p-4 flex items-center gap-3">
+                        <img src="https://ui-avatars.com/api/?name=${a.nombre.replace(' ','+')}&background=random" class="w-8 h-8 rounded-full">
+                        <span class="font-bold text-gray-800">${a.nombre}</span>
+                    </td>
+                    <td class="p-4 text-gray-600">${a.doc}</td>
+                    <td class="p-4"><span class="bg-gray-100 px-2 py-1 rounded text-xs font-medium text-gray-600">${catNombre}</span></td>
+                    <td class="p-4"><span class="${badgeClass} px-2 py-1 rounded-full text-xs font-bold">${a.estado}</span></td>
+                    <td class="p-4 text-right">
+                        <button onclick="toggleEstadoAlumno(${a.id})" class="text-gray-400 hover:text-blue-500 mx-1" title="Cambiar Estado"><i class="fas fa-exchange-alt"></i></button>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        // Listener para el buscador en tiempo real
+        document.getElementById('search-alumno').addEventListener('input', renderAlumnos);
+
+        function openFormAlumno() {
+            if(appDB.categorias.length === 0) {
+                showToast('Primero debes crear al menos una Categoría.', 'error');
+                return;
+            }
+
+            // Crear opciones de categoría
+            const catOptions = appDB.categorias.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+
+            const html = `
+                <form id="formAlumno" onsubmit="guardarAlumno(event)">
+                    <div class="mb-3"><label class="block text-sm text-gray-700">Nombre Completo</label><input type="text" id="aNombre" required class="w-full border rounded px-3 py-2"></div>
+                    <div class="mb-3"><label class="block text-sm text-gray-700">Documento</label><input type="text" id="aDoc" required class="w-full border rounded px-3 py-2"></div>
+                    <div class="mb-4"><label class="block text-sm text-gray-700">Categoría</label>
+                        <select id="aCat" required class="w-full border rounded px-3 py-2">${catOptions}</select>
+                    </div>
+                    <button type="submit" class="w-full bg-primary hover:bg-primaryLight text-white py-2 rounded-lg font-bold">Inscribir Alumno</button>
+                </form>
+            `;
+            openModal('Inscripción de Alumno', html);
+        }
+
+        function guardarAlumno(e) {
+            e.preventDefault();
+            const newId = appDB.alumnos.length > 0 ? Math.max(...appDB.alumnos.map(x=>x.id)) + 1 : 1;
+            appDB.alumnos.push({
+                id: newId,
+                nombre: document.getElementById('aNombre').value,
+                doc: document.getElementById('aDoc').value,
+                categoriaId: parseInt(document.getElementById('aCat').value),
+                estado: 'Activo'
+            });
+            closeModal();
+            showToast('Alumno inscrito correctamente');
+            renderAlumnos();
+        }
+
+        function toggleEstadoAlumno(id) {
+            const al = appDB.alumnos.find(a => a.id === id);
+            al.estado = al.estado === 'Activo' ? 'Inactivo' : 'Activo';
+            showToast(`Estado actualizado a ${al.estado}`);
+            renderAlumnos();
+        }
+
+        /* === CONTROL ASISTENCIA === */
+        function renderFiltrosAsistencia() {
+            const select = document.getElementById('asist-categoria');
+            select.innerHTML = `<option value="">Seleccione Categoría...</option>` + 
+                appDB.categorias.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+            document.getElementById('panel-lista-asistencia').classList.add('hidden');
+        }
+
+        function cargarListaAsistencia() {
+            const catId = document.getElementById('asist-categoria').value;
+            const fecha = document.getElementById('asist-fecha').value;
+            
+            if(!catId || !fecha) return; // Esperar a que seleccione ambos
+            
+            const panel = document.getElementById('panel-lista-asistencia');
+            const tbody = document.getElementById('table-asistencia');
+            
+            // Filtrar alumnos activos de la categoría seleccionada
+            const alumnosCat = appDB.alumnos.filter(a => a.categoriaId == catId && a.estado === 'Activo');
+            
+            if(alumnosCat.length === 0) {
+                showToast('No hay alumnos activos en esta categoría.', 'error');
+                panel.classList.add('hidden');
+                return;
+            }
+
+            panel.classList.remove('hidden');
+            
+            // Generar lista interactiva
+            tbody.innerHTML = alumnosCat.map(a => {
+                // Verificar si ya hay asistencia guardada para ese dia/alumno
+                const asisPrevia = appDB.asistencias.find(as => as.fecha === fecha && as.alumnoId === a.id);
+                const estadoActual = asisPrevia ? asisPrevia.estado : 'Presente'; // Por defecto presente
+
+                return `
+                <tr class="hover:bg-gray-50" data-alumno-id="${a.id}">
+                    <td class="p-4 font-medium text-gray-800">${a.nombre}</td>
+                    <td class="p-4 text-center">
+                        <div class="inline-flex rounded-md shadow-sm" role="group">
+                            <button type="button" onclick="setAsistencia(this, 'Presente')" class="px-4 py-1 text-sm font-medium border rounded-l-lg ${estadoActual==='Presente' ? 'bg-green-500 text-white border-green-500' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'}">P</button>
+                            <button type="button" onclick="setAsistencia(this, 'Ausente')" class="px-4 py-1 text-sm font-medium border-t border-b ${estadoActual==='Ausente' ? 'bg-red-500 text-white border-red-500' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'}">A</button>
+                            <button type="button" onclick="setAsistencia(this, 'Excusa')" class="px-4 py-1 text-sm font-medium border rounded-r-lg ${estadoActual==='Excusa' ? 'bg-yellow-500 text-white border-yellow-500' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'}">E</button>
+                        </div>
+                        <input type="hidden" class="asis-val" value="${estadoActual}">
+                    </td>
+                </tr>
+                `
+            }).join('');
+        }
+
+        // Función para la UI de los botones de asistencia
+        function setAsistencia(btn, estado) {
+            const group = btn.parentElement;
+            // Resetear todos los botones del grupo
+            group.children[0].className = "px-4 py-1 text-sm font-medium border rounded-l-lg bg-white text-gray-700 border-gray-200 hover:bg-gray-100";
+            group.children[1].className = "px-4 py-1 text-sm font-medium border-t border-b bg-white text-gray-700 border-gray-200 hover:bg-gray-100";
+            group.children[2].className = "px-4 py-1 text-sm font-medium border rounded-r-lg bg-white text-gray-700 border-gray-200 hover:bg-gray-100";
+            
+            // Activar el seleccionado
+            if(estado === 'Presente') btn.className = "px-4 py-1 text-sm font-medium border rounded-l-lg bg-green-500 text-white border-green-500";
+            if(estado === 'Ausente') btn.className = "px-4 py-1 text-sm font-medium border-t border-b bg-red-500 text-white border-red-500";
+            if(estado === 'Excusa') btn.className = "px-4 py-1 text-sm font-medium border rounded-r-lg bg-yellow-500 text-white border-yellow-500";
+            
+            // Guardar valor en el input oculto
+            group.nextElementSibling.value = estado;
+        }
+
+        function guardarAsistencia() {
+            const fecha = document.getElementById('asist-fecha').value;
+            const filas = document.querySelectorAll('#table-asistencia tr');
+            let guardados = 0;
+
+            filas.forEach(fila => {
+                const alumnoId = parseInt(fila.getAttribute('data-alumno-id'));
+                const estado = fila.querySelector('.asis-val').value;
+                
+                // Buscar si ya existe para actualizar, sino agregar
+                const idx = appDB.asistencias.findIndex(a => a.fecha === fecha && a.alumnoId === alumnoId);
+                if(idx >= 0) {
+                    appDB.asistencias[idx].estado = estado;
+                } else {
+                    appDB.asistencias.push({ fecha, alumnoId, estado });
+                }
+                guardados++;
+            });
+
+            showToast(`Asistencia guardada (${guardados} registros)`, 'success');
+        }
+
+    </script>
+</body>
+</html>
