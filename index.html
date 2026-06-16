@@ -30,7 +30,6 @@
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         .sidebar-transition { transition: transform 0.3s ease-in-out; }
         
-        /* Ocultar secciones por defecto para el SPA router */
         .view-section { display: none; }
         .view-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
         
@@ -39,18 +38,16 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Estilos para el sistema de notificaciones (Toasts) */
-        #toast-container {
-            position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;
-        }
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
         .toast {
             min-width: 250px; padding: 15px 20px; border-radius: 8px; color: white; font-weight: 500;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             display: flex; align-items: center; justify-content: space-between;
             animation: slideInRight 0.3s forwards, fadeOut 0.3s 3s forwards;
         }
         .toast.success { background-color: #15803d; border-left: 4px solid #14532d; }
         .toast.error { background-color: #dc2626; border-left: 4px solid #7f1d1d; }
+        .toast.warning { background-color: #eab308; border-left: 4px solid #a16207; color: #fff; }
         
         @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
         @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
@@ -58,26 +55,20 @@
 </head>
 <body class="bg-gray-50 text-gray-800 flex h-screen overflow-hidden font-sans">
 
-    <!-- Contenedor de Notificaciones -->
     <div id="toast-container"></div>
 
-    <!-- Modales Globales (Ocultos por defecto) -->
     <div id="globalModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center p-4 border-b border-gray-100">
-                <h3 id="modalTitle" class="text-lg font-bold text-gray-800">Título del Modal</h3>
-                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" id="modalContainer">
+            <div class="flex justify-between items-center p-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-800">Título</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition"><i class="fas fa-times text-xl"></i></button>
             </div>
-            <div id="modalBody" class="p-6">
-                <!-- El contenido del formulario se inyecta aquí con JS -->
-            </div>
+            <div id="modalBody" class="p-6"></div>
         </div>
     </div>
 
-    <!-- Overlay para móvil -->
     <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden lg:hidden" onclick="toggleSidebar()"></div>
 
-    <!-- Sidebar / Menú Lateral -->
     <aside id="sidebar" class="bg-dark text-gray-300 w-64 flex-shrink-0 fixed inset-y-0 left-0 transform -translate-x-full lg:relative lg:translate-x-0 z-30 sidebar-transition shadow-xl flex flex-col">
         <div class="h-16 flex items-center justify-center bg-darker text-white text-xl font-bold border-b border-gray-800">
             <i class="fas fa-futbol text-primaryLight mr-2"></i> SoccerAdmin
@@ -85,67 +76,25 @@
 
         <nav class="flex-1 overflow-y-auto py-4">
             <ul class="space-y-1" id="nav-menu">
-                <li>
-                    <a href="#" onclick="navigate('dashboard')" data-target="dashboard" class="nav-link flex items-center px-6 py-3 bg-gray-800 text-white border-l-4 border-primaryLight">
-                        <i class="fas fa-chart-pie w-6 text-center mr-2"></i> Dashboard
-                    </a>
-                </li>
-                <li>
-                    <a href="#" onclick="navigate('alumnos')" data-target="alumnos" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
-                        <i class="fas fa-users w-6 text-center mr-2"></i> Gestión de Alumnos
-                    </a>
-                </li>
-                <li>
-                    <a href="#" onclick="navigate('asistencia')" data-target="asistencia" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
-                        <i class="fas fa-clipboard-user w-6 text-center mr-2"></i> Control Asistencia
-                    </a>
-                </li>
-                <li>
-                    <a href="#" onclick="navigate('pagos')" data-target="pagos" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
-                        <i class="fas fa-file-invoice-dollar w-6 text-center mr-2"></i> Pagos y Mensualidades
-                    </a>
-                </li>
-                <li>
-                    <a href="#" onclick="navigate('categorias')" data-target="categorias" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors border-l-4 border-transparent">
-                        <i class="fas fa-layer-group w-6 text-center mr-2"></i> Categorías
-                    </a>
-                </li>
-                <li>
-                    <a href="#" onclick="navigate('entrenadores')" data-target="entrenadores" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
-                        <i class="fas fa-whistle w-6 text-center mr-2"></i> Entrenadores
-                    </a>
-                </li>
-                <li>
-                    <a href="#" onclick="navigate('horarios')" data-target="horarios" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
-                        <i class="fas fa-calendar-alt w-6 text-center mr-2"></i> Horarios
-                    </a>
-                </li>
-                <li>
-                    <a href="#" onclick="navigate('reportes')" data-target="reportes" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 hover:text-white transition-colors">
-                        <i class="fas fa-chart-line w-6 text-center mr-2"></i> Reportes
-                    </a>
-                </li>
+                <li><a href="#" onclick="navigate('dashboard')" data-target="dashboard" class="nav-link flex items-center px-6 py-3 border-transparent hover:bg-gray-800 transition-colors"><i class="fas fa-chart-pie w-6 text-center mr-2"></i> Dashboard</a></li>
+                <li><a href="#" onclick="navigate('alumnos')" data-target="alumnos" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 transition-colors border-transparent"><i class="fas fa-users w-6 text-center mr-2"></i> Gestión de Alumnos</a></li>
+                <li><a href="#" onclick="navigate('asistencia')" data-target="asistencia" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 transition-colors border-transparent"><i class="fas fa-clipboard-user w-6 text-center mr-2"></i> Control Asistencia</a></li>
+                <li><a href="#" onclick="navigate('pagos')" data-target="pagos" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 transition-colors border-transparent"><i class="fas fa-file-invoice-dollar w-6 text-center mr-2"></i> Pagos y Mensualidades</a></li>
+                <li><a href="#" onclick="navigate('categorias')" data-target="categorias" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 transition-colors border-transparent"><i class="fas fa-layer-group w-6 text-center mr-2"></i> Categorías</a></li>
+                <li><a href="#" onclick="navigate('entrenadores')" data-target="entrenadores" class="nav-link flex items-center px-6 py-3 hover:bg-gray-800 transition-colors border-transparent"><i class="fas fa-whistle w-6 text-center mr-2"></i> Entrenadores</a></li>
             </ul>
         </nav>
-        <div class="p-4 bg-darker border-t border-gray-800 text-sm text-center text-gray-500">
-            &copy; 2026 New Cloud Solutions
-        </div>
     </aside>
 
-    <!-- Contenido Principal -->
     <main class="flex-1 flex flex-col h-screen overflow-hidden">
         <header class="h-16 bg-white shadow-sm flex items-center justify-between px-4 lg:px-8 z-10 flex-shrink-0">
             <div class="flex items-center">
                 <button onclick="toggleSidebar()" class="text-gray-500 hover:text-gray-700 focus:outline-none lg:hidden mr-4">
                     <i class="fas fa-bars text-xl"></i>
                 </button>
-                <h1 class="text-xl font-semibold text-gray-800 hidden sm:block" id="page-title">Dashboard</h1>
+                <h1 class="text-xl font-semibold text-gray-800 hidden sm:block" id="page-title">Cargando...</h1>
             </div>
             <div class="flex items-center space-x-4">
-                <button class="relative text-gray-500 hover:text-primary transition-colors">
-                    <i class="fas fa-bell text-xl"></i>
-                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">2</span>
-                </button>
                 <div class="flex items-center border-l pl-4 ml-2 border-gray-200 cursor-pointer">
                     <img src="https://ui-avatars.com/api/?name=Jhon+A&background=15803d&color=fff" alt="Avatar" class="h-8 w-8 rounded-full">
                     <span class="ml-2 text-sm font-medium text-gray-700 hidden md:block">Jhon Ambuila</span>
@@ -153,105 +102,74 @@
             </div>
         </header>
 
-        <!-- Área de contenido con scroll (Router SPA) -->
         <div class="flex-1 overflow-y-auto p-4 lg:p-8 relative bg-gray-50">
             
-            <section id="view-dashboard" class="view-section active">
-                <div class="mb-8">
-                    <h2 class="text-2xl font-bold text-gray-800">Hola, Jhon</h2>
-                    <p class="text-gray-500 text-sm">Resumen de tu escuela de fútbol.</p>
+            <section id="view-dashboard" class="view-section">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Resumen General</h2>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center justify-between">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-100 flex justify-between items-center hover:shadow-md transition">
                         <div>
-                            <p class="text-sm font-medium text-gray-500 mb-1">Total Alumnos</p>
-                            <h3 class="text-3xl font-bold text-gray-800" id="dash-total-alumnos">0</h3>
+                            <p class="text-xs text-gray-500 font-bold uppercase">Alumnos Inscritos</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1" id="kpi-alumnos-total">0</h3>
+                            <p class="text-xs text-green-600 mt-1" id="kpi-alumnos-activos">0 Activos | 0 Inactivos</p>
                         </div>
-                        <div class="h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 text-xl"><i class="fas fa-users"></i></div>
+                        <div class="h-10 w-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600"><i class="fas fa-users"></i></div>
                     </div>
-                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center justify-between">
+                    <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-100 flex justify-between items-center hover:shadow-md transition">
                         <div>
-                            <p class="text-sm font-medium text-gray-500 mb-1">Categorías Activas</p>
-                            <h3 class="text-3xl font-bold text-gray-800" id="dash-total-cats">0</h3>
+                            <p class="text-xs text-gray-500 font-bold uppercase">Asistencias Hoy</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1" id="kpi-asistencias">0</h3>
+                            <p class="text-xs text-gray-500 mt-1">Registradas hoy</p>
                         </div>
-                        <div class="h-12 w-12 rounded-full bg-green-50 flex items-center justify-center text-green-600 text-xl"><i class="fas fa-layer-group"></i></div>
+                        <div class="h-10 w-10 rounded-full bg-green-50 flex items-center justify-center text-green-600"><i class="fas fa-clipboard-check"></i></div>
                     </div>
-                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center justify-between">
+                    <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-100 flex justify-between items-center hover:shadow-md transition">
                         <div>
-                            <p class="text-sm font-medium text-gray-500 mb-1">Recaudado (Mes)</p>
-                            <h3 class="text-2xl font-bold text-gray-800" id="dash-ingresos">$0</h3>
+                            <p class="text-xs text-gray-500 font-bold uppercase">Ingresos (Mes Actual)</p>
+                            <h3 class="text-2xl font-bold text-green-700 mt-1" id="kpi-ingresos">$0</h3>
+                            <p class="text-xs text-gray-500 mt-1">Recaudado</p>
                         </div>
-                        <div class="h-12 w-12 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600 text-xl"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="h-10 w-10 rounded-full bg-green-50 flex items-center justify-center text-green-600"><i class="fas fa-money-bill-wave"></i></div>
                     </div>
-                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex items-center justify-between">
+                    <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-100 flex justify-between items-center hover:shadow-md transition">
                         <div>
-                            <p class="text-sm font-medium text-gray-500 mb-1">Entrenadores</p>
-                            <h3 class="text-3xl font-bold text-gray-800" id="dash-entrenadores">0</h3>
+                            <p class="text-xs text-gray-500 font-bold uppercase">Mensualidades Mora</p>
+                            <h3 class="text-2xl font-bold text-red-600 mt-1" id="kpi-morosos">0</h3>
+                            <p class="text-xs text-red-500 mt-1">Alumnos con deuda</p>
                         </div>
-                        <div class="h-12 w-12 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 text-xl"><i class="fas fa-whistle"></i></div>
+                        <div class="h-10 w-10 rounded-full bg-red-50 flex items-center justify-center text-red-600"><i class="fas fa-exclamation-triangle"></i></div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                        <h3 class="text-lg font-bold text-gray-800 mb-4">Evolución de Ingresos</h3>
-                        <div class="relative h-64 w-full"><canvas id="ingresosChart"></canvas></div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Ingresos vs Asistencia</h3>
+                        <div class="relative h-64 w-full"><canvas id="dashChart"></canvas></div>
                     </div>
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                        <h3 class="text-lg font-bold text-gray-800 mb-4">Últimos Pagos Registrados</h3>
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 text-red-600"><i class="fas fa-clock mr-2"></i>Próximos Vencimientos & Morosos</h3>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
                                 <thead>
-                                    <tr class="text-gray-500 border-b"><th class="pb-2">Alumno</th><th class="pb-2">Monto</th><th class="pb-2">Fecha</th></tr>
+                                    <tr class="text-gray-500 border-b"><th class="pb-2">Alumno</th><th class="pb-2">Categoría</th><th class="pb-2">Estado</th></tr>
                                 </thead>
-                                <tbody id="dash-pagos-table" class="divide-y divide-gray-50">
-                                    <!-- Llenado por JS -->
-                                </tbody>
+                                <tbody id="dash-vencimientos-table" class="divide-y divide-gray-50"></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section id="view-categorias" class="view-section">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-bold text-gray-800">Categorías Deportivas</h2>
-                    <button onclick="openFormCategoria()" class="bg-primary hover:bg-primaryLight text-white px-4 py-2 rounded-lg font-medium transition shadow">
-                        <i class="fas fa-plus mr-2"></i> Nueva Categoría
-                    </button>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                    <table class="w-full text-left">
-                        <thead class="bg-gray-50 text-gray-500 text-sm uppercase">
-                            <tr><th class="p-4">ID</th><th class="p-4">Nombre</th><th class="p-4">Descripción</th><th class="p-4 text-right">Acciones</th></tr>
-                        </thead>
-                        <tbody id="table-categorias" class="divide-y divide-gray-100 text-sm">
-                            <!-- JS inyecta datos aquí -->
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <section id="view-entrenadores" class="view-section">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-bold text-gray-800">Plantilla de Entrenadores</h2>
-                    <button onclick="openFormEntrenador()" class="bg-primary hover:bg-primaryLight text-white px-4 py-2 rounded-lg font-medium transition shadow">
-                        <i class="fas fa-plus mr-2"></i> Añadir Entrenador
-                    </button>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="grid-entrenadores">
-                    <!-- JS inyecta tarjetas aquí -->
-                </div>
-            </section>
-
             <section id="view-alumnos" class="view-section">
                 <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
-                    <h2 class="text-2xl font-bold text-gray-800">Directorio de Alumnos</h2>
+                    <h2 class="text-2xl font-bold text-gray-800">Gestión de Alumnos</h2>
                     <div class="flex gap-2 w-full sm:w-auto">
-                        <input type="text" id="search-alumno" placeholder="Buscar alumno..." class="border border-gray-300 rounded-lg px-4 py-2 text-sm flex-1 focus:ring-primary focus:border-primary">
+                        <input type="text" id="search-alumno" placeholder="Buscar por nombre o doc..." class="border border-gray-300 rounded-lg px-4 py-2 text-sm flex-1 focus:ring-primary focus:border-primary">
                         <button onclick="openFormAlumno()" class="bg-primary hover:bg-primaryLight text-white px-4 py-2 rounded-lg font-medium transition shadow whitespace-nowrap">
-                            <i class="fas fa-user-plus mr-2"></i> Inscribir
+                            <i class="fas fa-user-plus mr-2"></i> Nuevo
                         </button>
                     </div>
                 </div>
@@ -259,11 +177,46 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-left">
                             <thead class="bg-gray-50 text-gray-500 text-sm uppercase">
-                                <tr><th class="p-4">Alumno</th><th class="p-4">Documento</th><th class="p-4">Categoría</th><th class="p-4">Estado</th><th class="p-4 text-right">Acciones</th></tr>
+                                <tr>
+                                    <th class="p-4">Alumno</th>
+                                    <th class="p-4">Edad</th>
+                                    <th class="p-4">Categoría</th>
+                                    <th class="p-4">Acudiente</th>
+                                    <th class="p-4">Estado</th>
+                                    <th class="p-4 text-right">Acciones</th>
+                                </tr>
                             </thead>
-                            <tbody id="table-alumnos" class="divide-y divide-gray-100 text-sm">
-                                <!-- JS inyecta datos aquí -->
-                            </tbody>
+                            <tbody id="table-alumnos" class="divide-y divide-gray-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-pagos" class="view-section">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Pagos y Mensualidades</h2>
+                        <p class="text-sm text-gray-500">Valor base configuración: <span class="font-bold text-green-700" id="lbl-valor-base"></span></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="month" id="pago-mes-filtro" class="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-primary focus:border-primary" onchange="renderPagos()">
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 text-gray-500 text-sm uppercase">
+                                <tr>
+                                    <th class="p-4">Alumno</th>
+                                    <th class="p-4">Categoría</th>
+                                    <th class="p-4">Estado Mes</th>
+                                    <th class="p-4">Abonado</th>
+                                    <th class="p-4">Saldo</th>
+                                    <th class="p-4 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-pagos" class="divide-y divide-gray-100 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
@@ -271,489 +224,598 @@
 
             <section id="view-asistencia" class="view-section">
                 <h2 class="text-2xl font-bold text-gray-800 mb-6">Control de Asistencia</h2>
-                
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Fecha de Entrenamiento</label>
-                            <input type="date" id="asist-fecha" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Seleccionar Categoría</label>
-                            <select id="asist-categoria" onchange="cargarListaAsistencia()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-primary focus:border-primary">
-                                <option value="">Seleccione...</option>
-                                <!-- JS llena esto -->
-                            </select>
-                        </div>
-                        <div class="flex items-end">
-                            <button onclick="cargarListaAsistencia()" class="w-full bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg font-medium transition">
-                                <i class="fas fa-search mr-2"></i> Cargar Lista
-                            </button>
-                        </div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Fecha</label><input type="date" id="asist-fecha" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Categoría</label><select id="asist-categoria" onchange="cargarListaAsistencia()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></select></div>
+                        <div class="flex items-end"><button onclick="cargarListaAsistencia()" class="w-full bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg font-medium transition shadow-sm"><i class="fas fa-search mr-2"></i> Cargar Lista</button></div>
                     </div>
                 </div>
-
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hidden" id="panel-lista-asistencia">
-                    <table class="w-full text-left">
-                        <thead class="bg-gray-50 text-gray-500 text-sm uppercase">
-                            <tr><th class="p-4">Alumno</th><th class="p-4 text-center">Estado de Asistencia</th></tr>
-                        </thead>
-                        <tbody id="table-asistencia" class="divide-y divide-gray-100 text-sm">
-                            <!-- JS -->
-                        </tbody>
-                    </table>
-                    <div class="p-4 bg-gray-50 border-t flex justify-end">
-                        <button onclick="guardarAsistencia()" class="bg-primary hover:bg-primaryLight text-white px-6 py-2 rounded-lg font-medium transition shadow">
-                            <i class="fas fa-save mr-2"></i> Guardar Asistencia
-                        </button>
-                    </div>
+                    <table class="w-full text-left"><thead class="bg-gray-50 text-gray-500 text-sm uppercase"><tr><th class="p-4">Alumno</th><th class="p-4 text-center">Asistencia</th></tr></thead><tbody id="table-asistencia" class="divide-y divide-gray-100 text-sm"></tbody></table>
+                    <div class="p-4 bg-gray-50 border-t flex justify-end"><button onclick="guardarAsistencia()" class="bg-primary hover:bg-primaryLight text-white px-6 py-2 rounded-lg font-medium shadow transition"><i class="fas fa-save mr-2"></i> Guardar Asistencia</button></div>
                 </div>
             </section>
 
-            <section id="view-pagos" class="view-section">
+            <section id="view-categorias" class="view-section">
                 <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-bold text-gray-800">Pagos y Mensualidades</h2>
-                    <button onclick="showToast('Módulo de recaudos en construcción para v2', 'success')" class="bg-primary hover:bg-primaryLight text-white px-4 py-2 rounded-lg font-medium transition shadow">
-                        <i class="fas fa-plus mr-2"></i> Registrar Pago
-                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Categorías Deportivas</h2>
+                    <button onclick="openFormCategoria()" class="bg-primary hover:bg-primaryLight transition text-white px-4 py-2 rounded-lg font-medium shadow"><i class="fas fa-plus mr-2"></i> Nueva</button>
                 </div>
-                <div class="p-8 text-center bg-white border rounded-xl shadow-sm">
-                    <i class="fas fa-file-invoice-dollar text-6xl text-gray-300 mb-4"></i>
-                    <h3 class="text-xl font-bold text-gray-700">Módulo Financiero</h3>
-                    <p class="text-gray-500 mt-2">Aquí gestionarás facturación, abonos y control de morosos. (Demostración UI)</p>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <table class="w-full text-left"><thead class="bg-gray-50 text-gray-500 text-sm uppercase"><tr><th class="p-4">Nombre</th><th class="p-4">Descripción</th><th class="p-4">Alumnos</th><th class="p-4 text-right">Acciones</th></tr></thead><tbody id="table-categorias" class="divide-y divide-gray-100 text-sm"></tbody></table>
                 </div>
             </section>
 
-            <section id="view-horarios" class="view-section">
-                <h2 class="text-2xl font-bold text-gray-800 mb-6">Horarios de Entrenamiento</h2>
-                <div class="p-8 text-center bg-white border rounded-xl shadow-sm">
-                    <i class="fas fa-calendar-alt text-6xl text-gray-300 mb-4"></i>
-                    <h3 class="text-xl font-bold text-gray-700">Calendario Semanal</h3>
-                    <p class="text-gray-500 mt-2">Interfaz gráfica de calendario drag & drop en desarrollo.</p>
+            <section id="view-entrenadores" class="view-section">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Entrenadores</h2>
+                    <button onclick="openFormEntrenador()" class="bg-primary hover:bg-primaryLight transition text-white px-4 py-2 rounded-lg font-medium shadow"><i class="fas fa-plus mr-2"></i> Añadir</button>
                 </div>
-            </section>
-
-            <section id="view-reportes" class="view-section">
-                <h2 class="text-2xl font-bold text-gray-800 mb-6">Generador de Reportes</h2>
-                <div class="p-8 text-center bg-white border rounded-xl shadow-sm">
-                    <i class="fas fa-chart-bar text-6xl text-gray-300 mb-4"></i>
-                    <h3 class="text-xl font-bold text-gray-700">Inteligencia de Negocio</h3>
-                    <p class="text-gray-500 mt-2">Exportación a PDF y Excel de indicadores clave.</p>
-                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="grid-entrenadores"></div>
             </section>
 
         </div>
     </main>
 
     <script>
-        // --- 1. BASE DE DATOS EN MEMORIA (Estado Inicial Simulado) ---
+        // Formateador de moneda
+        const formatter = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 });
+        
+        // Funciones robustas para fechas basadas en hora local (evita desfases de UTC)
+        const getLocalISO = () => {
+            const d = new Date();
+            return new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString();
+        };
+        const getToday = () => getLocalISO().slice(0, 10);
+        const getCurrentMonth = () => getLocalISO().slice(0, 7);
+
+        // --- BASE DE DATOS MOCK ---
         const appDB = {
+            config: { valorMensualidad: 80000, nombreEscuela: 'Club Deportivo JS' },
             categorias: [
                 { id: 1, nombre: 'Sub-8', desc: 'Niños de 7 y 8 años' },
                 { id: 2, nombre: 'Sub-10', desc: 'Niños de 9 y 10 años' },
                 { id: 3, nombre: 'Sub-12', desc: 'Niños de 11 y 12 años' }
             ],
             entrenadores: [
-                { id: 1, nombre: 'Carlos Ruiz', especialidad: 'Formación Base', tel: '3001234567' },
-                { id: 2, nombre: 'Profe Mario', especialidad: 'Táctica', tel: '3109876543' }
+                { id: 1, nombre: 'Carlos Ruiz', especialidad: 'Formación Base', tel: '3001234567' }
             ],
             alumnos: [
-                { id: 1, nombre: 'Mateo Ríos', doc: '100123', categoriaId: 2, estado: 'Activo' },
-                { id: 2, nombre: 'Santiago López', doc: '100124', categoriaId: 1, estado: 'Activo' },
-                { id: 3, nombre: 'David Gómez', doc: '100125', categoriaId: 3, estado: 'Inactivo' },
-                { id: 4, nombre: 'Camilo Pérez', doc: '100126', categoriaId: 2, estado: 'Activo' }
+                { id: 1, nombre: 'Mateo Ríos', doc: '100123', fechaNac: '2014-05-10', direccion: 'Calle 10 #4-50', tel: '3001112233', acudiente: 'Ana Ríos', telAcudiente: '3109998877', eps: 'Sura', posicion: 'Delantero', categoriaId: 2, fechaInsc: '2026-01-15', estado: 'Activo', obs: 'Asma leve' },
+                { id: 2, nombre: 'Santiago López', doc: '100124', fechaNac: '2016-08-22', direccion: 'Cra 5 #1-20', tel: '', acudiente: 'Luis López', telAcudiente: '3205554433', eps: 'Sanitas', posicion: 'Defensa', categoriaId: 1, fechaInsc: '2026-02-01', estado: 'Activo', obs: '' },
+                { id: 3, nombre: 'David Gómez', doc: '100125', fechaNac: '2012-11-05', direccion: 'Barrio Centro', tel: '3151234567', acudiente: 'Marta Gómez', telAcudiente: '3151234567', eps: 'Coomeva', posicion: 'Portero', categoriaId: 3, fechaInsc: '2025-05-10', estado: 'Inactivo', obs: 'Retirado por viaje' }
+            ],
+            asistencias: [
+                { id: 1, alumnoId: 1, fecha: getToday(), estado: 'Presente' },
+                { id: 2, alumnoId: 2, fecha: getToday(), estado: 'Excusa' }
             ],
             pagos: [
-                { id: 1, alumnoId: 1, monto: 80000, fecha: '2026-06-10' },
-                { id: 2, alumnoId: 2, monto: 80000, fecha: '2026-06-12' }
-            ],
-            asistencias: [] // Array de { fecha, alumnoId, estado }
+                { id: 1, alumnoId: 1, monto: 80000, fechaPago: '2026-06-05', mes: '2026-06', metodo: 'Transferencia', recibo: 'REC-001' },
+                { id: 2, alumnoId: 2, monto: 40000, fechaPago: '2026-06-10', mes: '2026-06', metodo: 'Efectivo', recibo: 'REC-002' } // Pago Parcial
+            ]
         };
 
-        let chartInstance = null; // Para destruir la gráfica anterior si existe
+        let chartInstance = null;
 
-        // Inicialización al cargar la página
+        // Init
         document.addEventListener("DOMContentLoaded", () => {
-            // Establecer fecha de hoy en el campo de asistencia
-            document.getElementById('asist-fecha').valueAsDate = new Date();
-            
-            // Navegar a la vista inicial
+            document.getElementById('asist-fecha').value = getToday();
+            document.getElementById('pago-mes-filtro').value = getCurrentMonth();
+            document.getElementById('lbl-valor-base').innerText = formatter.format(appDB.config.valorMensualidad);
             navigate('dashboard');
         });
 
-        // --- 2. SISTEMA DE NOTIFICACIONES (Toasts) ---
+        // Utilidad: Calcular edad
+        function calcularEdad(fechaNac) {
+            if(!fechaNac) return 0;
+            const diff = Date.now() - new Date(fechaNac).getTime();
+            const age = new Date(diff); 
+            return Math.abs(age.getUTCFullYear() - 1970);
+        }
+
+        // Toasts
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
-            
-            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
-            
-            toast.innerHTML = `
-                <div class="flex items-center"><i class="fas ${icon} mr-2"></i> ${message}</div>
-                <button onclick="this.parentElement.remove()" class="text-white hover:text-gray-200"><i class="fas fa-times"></i></button>
-            `;
+            const icon = type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-times-circle' : 'fa-exclamation-circle');
+            toast.innerHTML = `<div class="flex items-center"><i class="fas ${icon} mr-2"></i> ${message}</div>`;
             container.appendChild(toast);
-            
-            // Auto eliminar después de 3.3s (animación css dura 3s)
-            setTimeout(() => {
-                if (toast.parentElement) toast.remove();
-            }, 3300);
+            setTimeout(() => { if (toast.parentElement) toast.remove(); }, 3300);
         }
 
-        // --- 3. MOTOR DE NAVEGACIÓN (SPA Router) ---
+        // UI Generales
         function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            sidebar.classList.toggle('-translate-x-full');
-            overlay.classList.toggle('hidden');
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebarOverlay').classList.toggle('hidden');
         }
 
         function navigate(viewId) {
-            // Actualizar UI del Sidebar
             document.querySelectorAll('.nav-link').forEach(link => {
                 link.classList.remove('bg-gray-800', 'text-white', 'border-primaryLight');
                 link.classList.add('border-transparent');
-                link.classList.remove('border-l-4'); // clean up old active state
             });
             const activeLink = document.querySelector(`[data-target="${viewId}"]`);
             if(activeLink) {
                 activeLink.classList.add('bg-gray-800', 'text-white', 'border-l-4', 'border-primaryLight');
-                activeLink.classList.remove('border-transparent');
-                // Actualizar título de la página
                 document.getElementById('page-title').innerText = activeLink.innerText.trim();
             }
 
-            // Ocultar todas las vistas y mostrar la seleccionada
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
             document.getElementById(`view-${viewId}`).classList.add('active');
-
-            // Cerrar sidebar en móvil si está abierto
             if(window.innerWidth < 1024) toggleSidebar();
 
-            // Ejecutar lógica específica de la vista cargada
+            // Rutas SPA
             if (viewId === 'dashboard') renderDashboard();
+            if (viewId === 'alumnos') renderAlumnos();
+            if (viewId === 'pagos') renderPagos();
             if (viewId === 'categorias') renderCategorias();
             if (viewId === 'entrenadores') renderEntrenadores();
-            if (viewId === 'alumnos') renderAlumnos();
-            if (viewId === 'asistencia') renderFiltrosAsistencia();
+            if (viewId === 'asistencia') {
+                document.getElementById('asist-categoria').innerHTML = `<option value="">Seleccione Categoría...</option>` + appDB.categorias.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+                document.getElementById('panel-lista-asistencia').classList.add('hidden');
+            }
         }
 
-        // --- 4. SISTEMA DE MODALES ---
-        function openModal(title, contentHtml) {
+        function openModal(title, contentHtml, wide = false) {
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('modalBody').innerHTML = contentHtml;
+            document.getElementById('modalContainer').className = `bg-white rounded-xl shadow-xl w-full ${wide ? 'max-w-4xl' : 'max-w-md'} max-h-[90vh] overflow-y-auto transform transition-all`;
             document.getElementById('globalModal').classList.remove('hidden');
         }
 
         function closeModal() {
             document.getElementById('globalModal').classList.add('hidden');
-            document.getElementById('modalBody').innerHTML = '';
         }
 
-        // --- 5. LÓGICA POR MÓDULOS ---
-
-        /* === DASHBOARD === */
-        function renderDashboard() {
-            // Actualizar KPIs
-            document.getElementById('dash-total-alumnos').innerText = appDB.alumnos.filter(a => a.estado === 'Activo').length;
-            document.getElementById('dash-total-cats').innerText = appDB.categorias.length;
-            document.getElementById('dash-entrenadores').innerText = appDB.entrenadores.length;
+        /* ----- MÓDULO PAGOS Y MENSUALIDADES ----- */
+        function getEstadoPagoMes(alumnoId, mesStr) {
+            const pagosMes = appDB.pagos.filter(p => p.alumnoId === alumnoId && p.mes === mesStr);
+            const totalAbonado = pagosMes.reduce((sum, p) => sum + p.monto, 0);
+            const saldo = appDB.config.valorMensualidad - totalAbonado;
             
-            // Sumar pagos
-            const totalPagos = appDB.pagos.reduce((sum, p) => sum + p.monto, 0);
-            document.getElementById('dash-ingresos').innerText = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(totalPagos);
+            let estado = 'Pendiente';
+            let color = 'bg-red-100 text-red-700';
+            
+            if(totalAbonado >= appDB.config.valorMensualidad) {
+                estado = 'Pagado'; color = 'bg-green-100 text-green-700';
+            } else if (totalAbonado > 0) {
+                estado = 'Parcial'; color = 'bg-yellow-100 text-yellow-800';
+            }
 
-            // Tabla últimos pagos
-            const tbody = document.getElementById('dash-pagos-table');
-            tbody.innerHTML = appDB.pagos.slice(-3).reverse().map(p => {
-                const alumno = appDB.alumnos.find(a => a.id === p.alumnoId);
-                const montoFormat = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits:0 }).format(p.monto);
-                return `<tr>
-                    <td class="py-2 font-medium">${alumno ? alumno.nombre : 'Desc'}</td>
-                    <td class="py-2 text-green-600 font-bold">${montoFormat}</td>
-                    <td class="py-2 text-gray-500">${p.fecha}</td>
-                </tr>`;
-            }).join('');
-
-            // Gráfica Chart.js
-            if(chartInstance) chartInstance.destroy();
-            const ctx = document.getElementById('ingresosChart').getContext('2d');
-            chartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
-                    datasets: [{
-                        label: 'Ingresos COP',
-                        data: [1200000, 1500000, 1100000, 1800000, 2000000, totalPagos],
-                        borderColor: '#15803d', backgroundColor: 'rgba(21, 128, 61, 0.1)',
-                        fill: true, tension: 0.4
-                    }]
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: {display: false} } }
-            });
+            return { totalAbonado, saldo, estado, color };
         }
 
-        /* === CATEGORÍAS (CRUD) === */
-        function renderCategorias() {
-            const tbody = document.getElementById('table-categorias');
-            tbody.innerHTML = appDB.categorias.map(cat => `
-                <tr class="hover:bg-gray-50">
-                    <td class="p-4 font-mono text-gray-500">#${cat.id}</td>
-                    <td class="p-4 font-bold text-gray-800">${cat.nombre}</td>
-                    <td class="p-4 text-gray-600">${cat.desc}</td>
+        function renderPagos() {
+            const mesStr = document.getElementById('pago-mes-filtro').value; // YYYY-MM
+            if(!mesStr) return;
+
+            const tbody = document.getElementById('table-pagos');
+            const alumnosActivos = appDB.alumnos.filter(a => a.estado === 'Activo');
+            
+            tbody.innerHTML = alumnosActivos.map(a => {
+                const cat = appDB.categorias.find(c => c.id === a.categoriaId);
+                const infoPago = getEstadoPagoMes(a.id, mesStr);
+
+                return `
+                <tr class="hover:bg-gray-50 border-b transition-colors">
+                    <td class="p-4">
+                        <p class="font-bold text-gray-800">${a.nombre}</p>
+                        <p class="text-xs text-gray-500">${a.doc}</p>
+                    </td>
+                    <td class="p-4 text-sm">${cat ? cat.nombre : 'S/C'}</td>
+                    <td class="p-4"><span class="px-2 py-1 rounded text-xs font-bold ${infoPago.color}">${infoPago.estado}</span></td>
+                    <td class="p-4 text-sm text-green-700 font-medium">${formatter.format(infoPago.totalAbonado)}</td>
+                    <td class="p-4 text-sm text-red-600 font-medium">${infoPago.saldo > 0 ? formatter.format(infoPago.saldo) : '$0'}</td>
                     <td class="p-4 text-right">
-                        <button onclick="eliminarCategoria(${cat.id})" class="text-red-500 hover:text-red-700 bg-red-50 p-2 rounded"><i class="fas fa-trash"></i></button>
+                        ${infoPago.saldo > 0 ? `<button onclick="openFormPago(${a.id}, '${mesStr}')" class="text-white bg-primary hover:bg-primaryLight px-3 py-1.5 rounded text-xs transition shadow mr-1"><i class="fas fa-dollar-sign mr-1"></i>Abonar</button>` : ''}
+                        <button onclick="verHistorialPagos(${a.id})" class="text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded text-xs transition"><i class="fas fa-history"></i></button>
                     </td>
                 </tr>
-            `).join('');
-            if(appDB.categorias.length === 0) tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-500">No hay categorías.</td></tr>`;
+                `;
+            }).join('');
         }
 
-        function openFormCategoria() {
+        function openFormPago(alumnoId, mesStr) {
+            const al = appDB.alumnos.find(a => a.id === alumnoId);
+            const infoPago = getEstadoPagoMes(alumnoId, mesStr);
+
+            // Nota: Se elimina el onsubmit nativo del form para evitar recargas indeseadas y se usa un botón type="button".
             const html = `
-                <form id="formCat" onsubmit="guardarCategoria(event)">
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre Categoria</label>
-                        <input type="text" id="catNombre" required class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-primary focus:border-primary" placeholder="Ej: Sub-14">
+                <form id="formPagoMensualidad">
+                    <div class="bg-gray-50 p-4 rounded-lg mb-4 border border-gray-200">
+                        <p class="text-sm text-gray-600">Registrando pago para:</p>
+                        <p class="font-bold text-lg text-gray-800">${al.nombre}</p>
+                        <p class="text-sm">Mes correspondiente: <span class="font-mono bg-white px-2 py-0.5 border rounded">${mesStr}</span></p>
+                        <p class="text-sm text-red-600 mt-2 font-medium">Saldo pendiente: <strong>${formatter.format(infoPago.saldo)}</strong></p>
                     </div>
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
-                        <input type="text" id="catDesc" class="w-full border border-gray-300 rounded px-3 py-2 focus:ring-primary focus:border-primary" placeholder="Ej: Niños de 13 y 14 años">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Monto a pagar</label>
+                            <!-- El input valida min="1" para que no se cobren $0 o negativos -->
+                            <input type="number" id="pMonto" required min="1" max="${infoPago.saldo}" value="${infoPago.saldo}" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-primary focus:border-primary transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Fecha de pago</label>
+                            <input type="date" id="pFecha" required value="${getToday()}" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-primary focus:border-primary transition">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Método de pago</label>
+                            <select id="pMetodo" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-primary focus:border-primary transition">
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Transferencia">Transferencia Bancaria</option>
+                                <option value="Nequi">Nequi</option>
+                                <option value="Daviplata">Daviplata</option>
+                            </select>
+                        </div>
                     </div>
-                    <button type="submit" class="w-full bg-primary hover:bg-primaryLight text-white py-2 rounded-lg font-bold transition">Guardar</button>
+                    <button type="button" onclick="guardarPago(${alumnoId}, '${mesStr}')" class="w-full bg-primary hover:bg-primaryLight text-white py-2.5 rounded-lg font-bold shadow-md transition-colors flex justify-center items-center">
+                        <i class="fas fa-check-circle mr-2"></i> Confirmar Recaudo
+                    </button>
                 </form>
             `;
-            openModal('Nueva Categoría', html);
+            openModal('Registrar Mensualidad', html);
         }
 
-        function guardarCategoria(e) {
-            e.preventDefault();
-            const nombre = document.getElementById('catNombre').value;
-            const desc = document.getElementById('catDesc').value;
-            const newId = appDB.categorias.length > 0 ? Math.max(...appDB.categorias.map(c=>c.id)) + 1 : 1;
+        // Lógica de guardado robusta sin depender de submit events
+        function guardarPago(alumnoId, mesStr) {
+            const form = document.getElementById('formPagoMensualidad');
             
-            appDB.categorias.push({ id: newId, nombre, desc });
-            closeModal();
-            showToast('Categoría creada exitosamente');
-            renderCategorias();
-        }
-
-        function eliminarCategoria(id) {
-            // Verificar si hay alumnos en esta categoria
-            if(appDB.alumnos.some(a => a.categoriaId === id)) {
-                showToast('No se puede eliminar: Hay alumnos inscritos en esta categoría.', 'error');
+            // Validamos campos requeridos (HTML5 validation manual)
+            if(!form.checkValidity()) {
+                form.reportValidity();
                 return;
             }
-            appDB.categorias = appDB.categorias.filter(c => c.id !== id);
-            showToast('Categoría eliminada');
-            renderCategorias();
-        }
 
-        /* === ENTRENADORES === */
-        function renderEntrenadores() {
-            const grid = document.getElementById('grid-entrenadores');
-            grid.innerHTML = appDB.entrenadores.map(e => `
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
-                    <img src="https://ui-avatars.com/api/?name=${e.nombre.replace(' ','+')}&background=eab308&color=fff" class="w-16 h-16 rounded-full">
-                    <div>
-                        <h3 class="font-bold text-gray-800 text-lg">${e.nombre}</h3>
-                        <p class="text-xs text-primary font-semibold mb-1">${e.especialidad}</p>
-                        <p class="text-sm text-gray-500"><i class="fas fa-phone mr-1"></i> ${e.tel}</p>
-                    </div>
-                </div>
-            `).join('');
-        }
+            const montoInput = document.getElementById('pMonto');
+            const monto = parseFloat(montoInput.value);
+            const fechaInput = document.getElementById('pFecha').value;
+            const metodoInput = document.getElementById('pMetodo').value;
 
-        function openFormEntrenador() {
-            const html = `
-                <form id="formEntrenador" onsubmit="guardarEntrenador(event)">
-                    <div class="mb-3"><label class="block text-sm text-gray-700">Nombre</label><input type="text" id="eNombre" required class="w-full border rounded px-3 py-2"></div>
-                    <div class="mb-3"><label class="block text-sm text-gray-700">Especialidad</label><input type="text" id="eEsp" required class="w-full border rounded px-3 py-2"></div>
-                    <div class="mb-4"><label class="block text-sm text-gray-700">Teléfono</label><input type="text" id="eTel" required class="w-full border rounded px-3 py-2"></div>
-                    <button type="submit" class="w-full bg-primary hover:bg-primaryLight text-white py-2 rounded-lg font-bold">Registrar</button>
-                </form>
-            `;
-            openModal('Nuevo Entrenador', html);
-        }
+            // Validación adicional de seguridad
+            if (isNaN(monto) || monto <= 0) {
+                showToast('Por favor, ingresa un monto válido.', 'error');
+                return;
+            }
 
-        function guardarEntrenador(e) {
-            e.preventDefault();
-            const newId = appDB.entrenadores.length > 0 ? Math.max(...appDB.entrenadores.map(x=>x.id)) + 1 : 1;
-            appDB.entrenadores.push({
+            const infoPago = getEstadoPagoMes(alumnoId, mesStr);
+            if (monto > infoPago.saldo) {
+                showToast(`El monto no puede superar el saldo adeudado de ${formatter.format(infoPago.saldo)}`, 'error');
+                return;
+            }
+
+            // Generar recibo y guardar en memoria
+            const newId = appDB.pagos.length > 0 ? Math.max(...appDB.pagos.map(x=>x.id)) + 1 : 1;
+            const reciboId = `REC-${newId.toString().padStart(4, '0')}`;
+            
+            appDB.pagos.push({
                 id: newId,
-                nombre: document.getElementById('eNombre').value,
-                especialidad: document.getElementById('eEsp').value,
-                tel: document.getElementById('eTel').value
+                alumnoId: alumnoId,
+                monto: monto,
+                fechaPago: fechaInput,
+                mes: mesStr,
+                metodo: metodoInput,
+                recibo: reciboId
             });
+
             closeModal();
-            showToast('Entrenador registrado');
-            renderEntrenadores();
+            showToast(`Pago por ${formatter.format(monto)} registrado. Recibo: ${reciboId}`);
+            
+            // Refrescar vistas pertinentes
+            renderPagos();
+            renderDashboard(); 
         }
 
-        /* === ALUMNOS (CRUD con dependencia de Categoría) === */
+        function verHistorialPagos(alumnoId) {
+            const al = appDB.alumnos.find(a => a.id === alumnoId);
+            const pagos = appDB.pagos.filter(p => p.alumnoId === alumnoId).sort((a,b) => new Date(b.fechaPago) - new Date(a.fechaPago));
+            
+            let tableRows = pagos.map(p => `
+                <tr class="border-b">
+                    <td class="py-2 text-sm">${p.mes}</td>
+                    <td class="py-2 text-sm">${p.fechaPago}</td>
+                    <td class="py-2 text-sm font-bold text-green-700">${formatter.format(p.monto)}</td>
+                    <td class="py-2 text-sm">${p.metodo}</td>
+                    <td class="py-2 text-sm"><span class="bg-gray-100 px-2 py-1 border rounded text-xs font-mono text-gray-600">${p.recibo}</span></td>
+                </tr>
+            `).join('');
+
+            if(pagos.length === 0) tableRows = `<tr><td colspan="5" class="py-6 text-center text-gray-500"><i class="fas fa-box-open mb-2 text-2xl opacity-50 block"></i>No hay pagos registrados para este alumno.</td></tr>`;
+
+            const html = `
+                <div class="mb-4"><h4 class="font-bold text-lg">${al.nombre}</h4><p class="text-sm text-gray-500">Documento: ${al.doc}</p></div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 text-gray-500 text-xs uppercase border-b">
+                            <tr><th class="py-2 px-1">Mes</th><th class="py-2 px-1">Fecha Pago</th><th class="py-2 px-1">Monto</th><th class="py-2 px-1">Método</th><th class="py-2 px-1">Recibo</th></tr>
+                        </thead>
+                        <tbody>${tableRows}</tbody>
+                    </table>
+                </div>
+            `;
+            openModal('Historial de Pagos', html, true);
+        }
+
+        /* ----- RESTO DE LOS MÓDULOS ----- */
+
         function renderAlumnos() {
             const tbody = document.getElementById('table-alumnos');
-            // Buscador simple
             const term = document.getElementById('search-alumno')?.value.toLowerCase() || '';
-            
             const filtrados = appDB.alumnos.filter(a => a.nombre.toLowerCase().includes(term) || a.doc.includes(term));
 
             tbody.innerHTML = filtrados.map(a => {
                 const cat = appDB.categorias.find(c => c.id === a.categoriaId);
-                const catNombre = cat ? cat.nombre : 'Sin asignar';
                 const badgeClass = a.estado === 'Activo' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700';
+                const edad = calcularEdad(a.fechaNac);
                 
                 return `
-                <tr class="hover:bg-gray-50">
+                <tr class="hover:bg-gray-50 border-b">
                     <td class="p-4 flex items-center gap-3">
-                        <img src="https://ui-avatars.com/api/?name=${a.nombre.replace(' ','+')}&background=random" class="w-8 h-8 rounded-full">
-                        <span class="font-bold text-gray-800">${a.nombre}</span>
+                        <img src="https://ui-avatars.com/api/?name=${a.nombre.replace(' ','+')}&background=random" class="w-10 h-10 rounded-full shadow-sm">
+                        <div>
+                            <span class="font-bold text-gray-800 block">${a.nombre}</span>
+                            <span class="text-xs text-gray-500">Doc: ${a.doc}</span>
+                        </div>
                     </td>
-                    <td class="p-4 text-gray-600">${a.doc}</td>
-                    <td class="p-4"><span class="bg-gray-100 px-2 py-1 rounded text-xs font-medium text-gray-600">${catNombre}</span></td>
+                    <td class="p-4 text-sm text-gray-600">${edad} años</td>
+                    <td class="p-4"><span class="bg-gray-100 px-2 py-1 rounded text-xs font-medium border text-gray-600">${cat ? cat.nombre : 'S/C'}</span></td>
+                    <td class="p-4 text-sm text-gray-600">
+                        <p class="font-medium text-gray-800">${a.acudiente}</p>
+                        <p class="text-xs"><i class="fas fa-phone mr-1"></i>${a.telAcudiente}</p>
+                    </td>
                     <td class="p-4"><span class="${badgeClass} px-2 py-1 rounded-full text-xs font-bold">${a.estado}</span></td>
                     <td class="p-4 text-right">
-                        <button onclick="toggleEstadoAlumno(${a.id})" class="text-gray-400 hover:text-blue-500 mx-1" title="Cambiar Estado"><i class="fas fa-exchange-alt"></i></button>
+                        <button onclick="openFormAlumno(${a.id})" class="text-blue-500 hover:text-blue-700 mx-1 p-1 bg-blue-50 rounded" title="Editar"><i class="fas fa-edit"></i></button>
+                        <button onclick="eliminarAlumno(${a.id})" class="text-red-500 hover:text-red-700 mx-1 p-1 bg-red-50 rounded" title="Eliminar"><i class="fas fa-trash"></i></button>
                     </td>
                 </tr>
             `}).join('');
         }
-
-        // Listener para el buscador en tiempo real
         document.getElementById('search-alumno').addEventListener('input', renderAlumnos);
 
-        function openFormAlumno() {
-            if(appDB.categorias.length === 0) {
-                showToast('Primero debes crear al menos una Categoría.', 'error');
-                return;
-            }
-
-            // Crear opciones de categoría
+        function openFormAlumno(id = null) {
             const catOptions = appDB.categorias.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+            let al = id ? appDB.alumnos.find(a => a.id === id) : {};
+            let isEdit = !!id;
 
             const html = `
-                <form id="formAlumno" onsubmit="guardarAlumno(event)">
-                    <div class="mb-3"><label class="block text-sm text-gray-700">Nombre Completo</label><input type="text" id="aNombre" required class="w-full border rounded px-3 py-2"></div>
-                    <div class="mb-3"><label class="block text-sm text-gray-700">Documento</label><input type="text" id="aDoc" required class="w-full border rounded px-3 py-2"></div>
-                    <div class="mb-4"><label class="block text-sm text-gray-700">Categoría</label>
-                        <select id="aCat" required class="w-full border rounded px-3 py-2">${catOptions}</select>
+                <form onsubmit="guardarAlumno(event, ${id})">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-gray-700 border-b pb-1">Datos del Jugador</h4>
+                            <div><label class="block text-xs font-medium text-gray-700">Nombre Completo</label><input type="text" id="aNombre" required value="${al.nombre || ''}" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary"></div>
+                            <div><label class="block text-xs font-medium text-gray-700">Documento</label><input type="text" id="aDoc" required value="${al.doc || ''}" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary"></div>
+                            <div><label class="block text-xs font-medium text-gray-700">Fecha Nacimiento</label><input type="date" id="aFechaNac" required value="${al.fechaNac || ''}" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary"></div>
+                            <div><label class="block text-xs font-medium text-gray-700">Categoría</label>
+                                <select id="aCat" required class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary">
+                                    <option value="">Seleccione...</option>
+                                    ${appDB.categorias.map(c => `<option value="${c.id}" ${al.categoriaId === c.id ? 'selected' : ''}>${c.nombre}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div><label class="block text-xs font-medium text-gray-700">Posición Principal</label>
+                                <select id="aPos" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary">
+                                    <option value="Portero" ${al.posicion=='Portero'?'selected':''}>Portero</option>
+                                    <option value="Defensa" ${al.posicion=='Defensa'?'selected':''}>Defensa</option>
+                                    <option value="Medio" ${al.posicion=='Medio'?'selected':''}>Medio Campo</option>
+                                    <option value="Delantero" ${al.posicion=='Delantero'?'selected':''}>Delantero</option>
+                                </select>
+                            </div>
+                            <div><label class="block text-xs font-medium text-gray-700">EPS / Seguro</label><input type="text" id="aEps" value="${al.eps || ''}" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary"></div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-gray-700 border-b pb-1">Contacto y Acudiente</h4>
+                            <div><label class="block text-xs font-medium text-gray-700">Dirección Residencia</label><input type="text" id="aDir" value="${al.direccion || ''}" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary"></div>
+                            <div><label class="block text-xs font-medium text-gray-700">Teléfono Alumno (Opcional)</label><input type="text" id="aTel" value="${al.tel || ''}" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary"></div>
+                            <div><label class="block text-xs font-medium text-gray-700">Nombre Acudiente</label><input type="text" id="aAcu" required value="${al.acudiente || ''}" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary"></div>
+                            <div><label class="block text-xs font-medium text-gray-700">Celular Acudiente</label><input type="text" id="aTelAcu" required value="${al.telAcudiente || ''}" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary"></div>
+                            
+                            <h4 class="font-bold text-gray-700 border-b pb-1 mt-4">Administración</h4>
+                            <div><label class="block text-xs font-medium text-gray-700">Estado</label>
+                                <select id="aEstado" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary">
+                                    <option value="Activo" ${al.estado=='Activo'?'selected':''}>Activo</option>
+                                    <option value="Inactivo" ${al.estado=='Inactivo'?'selected':''}>Inactivo</option>
+                                </select>
+                            </div>
+                            <div><label class="block text-xs font-medium text-gray-700">Observaciones</label><textarea id="aObs" rows="2" class="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-primary focus:border-primary">${al.obs || ''}</textarea></div>
+                        </div>
                     </div>
-                    <button type="submit" class="w-full bg-primary hover:bg-primaryLight text-white py-2 rounded-lg font-bold">Inscribir Alumno</button>
+                    <div class="pt-4 border-t border-gray-100 flex justify-end">
+                        <button type="button" onclick="closeModal()" class="bg-white border text-gray-700 px-4 py-2 rounded-lg mr-2 hover:bg-gray-50 transition">Cancelar</button>
+                        <button type="submit" class="bg-primary hover:bg-primaryLight transition text-white px-6 py-2 rounded-lg font-bold">${isEdit ? 'Guardar Cambios' : 'Inscribir Alumno'}</button>
+                    </div>
                 </form>
             `;
-            openModal('Inscripción de Alumno', html);
+            openModal(isEdit ? 'Editar Alumno' : 'Inscripción de Nuevo Alumno', html, true);
         }
 
-        function guardarAlumno(e) {
+        function guardarAlumno(e, id) {
             e.preventDefault();
-            const newId = appDB.alumnos.length > 0 ? Math.max(...appDB.alumnos.map(x=>x.id)) + 1 : 1;
-            appDB.alumnos.push({
-                id: newId,
+            const data = {
                 nombre: document.getElementById('aNombre').value,
                 doc: document.getElementById('aDoc').value,
+                fechaNac: document.getElementById('aFechaNac').value,
                 categoriaId: parseInt(document.getElementById('aCat').value),
-                estado: 'Activo'
-            });
+                posicion: document.getElementById('aPos').value,
+                eps: document.getElementById('aEps').value,
+                direccion: document.getElementById('aDir').value,
+                tel: document.getElementById('aTel').value,
+                acudiente: document.getElementById('aAcu').value,
+                telAcudiente: document.getElementById('aTelAcu').value,
+                estado: document.getElementById('aEstado').value,
+                obs: document.getElementById('aObs').value
+            };
+
+            if(id) {
+                const idx = appDB.alumnos.findIndex(a => a.id === id);
+                appDB.alumnos[idx] = { ...appDB.alumnos[idx], ...data };
+                showToast('Datos actualizados correctamente');
+            } else {
+                data.id = appDB.alumnos.length > 0 ? Math.max(...appDB.alumnos.map(x=>x.id)) + 1 : 1;
+                data.fechaInsc = getToday();
+                appDB.alumnos.push(data);
+                showToast('Alumno inscrito exitosamente');
+            }
             closeModal();
-            showToast('Alumno inscrito correctamente');
             renderAlumnos();
+            renderDashboard(); 
         }
 
-        function toggleEstadoAlumno(id) {
-            const al = appDB.alumnos.find(a => a.id === id);
-            al.estado = al.estado === 'Activo' ? 'Inactivo' : 'Activo';
-            showToast(`Estado actualizado a ${al.estado}`);
+        function eliminarAlumno(id) {
+            if(appDB.pagos.some(p => p.alumnoId === id)) {
+                showToast('No se puede eliminar: El alumno tiene pagos registrados.', 'error');
+                return;
+            }
+            appDB.alumnos = appDB.alumnos.filter(a => a.id !== id);
+            appDB.asistencias = appDB.asistencias.filter(a => a.alumnoId !== id);
+            showToast('Alumno eliminado de la base de datos');
             renderAlumnos();
+            renderDashboard();
         }
 
-        /* === CONTROL ASISTENCIA === */
-        function renderFiltrosAsistencia() {
-            const select = document.getElementById('asist-categoria');
-            select.innerHTML = `<option value="">Seleccione Categoría...</option>` + 
-                appDB.categorias.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
-            document.getElementById('panel-lista-asistencia').classList.add('hidden');
+        function renderDashboard() {
+            // 1. KPIs
+            const activos = appDB.alumnos.filter(a => a.estado === 'Activo');
+            document.getElementById('kpi-alumnos-total').innerText = appDB.alumnos.length;
+            document.getElementById('kpi-alumnos-activos').innerText = `${activos.length} Activos | ${appDB.alumnos.length - activos.length} Inactivos`;
+            
+            const hoy = getToday();
+            const asisHoy = appDB.asistencias.filter(a => a.fecha === hoy && a.estado === 'Presente');
+            document.getElementById('kpi-asistencias').innerText = asisHoy.length;
+
+            const mesActual = getCurrentMonth();
+            const pagosMes = appDB.pagos.filter(p => p.mes === mesActual);
+            const ingresosMes = pagosMes.reduce((sum, p) => sum + p.monto, 0);
+            document.getElementById('kpi-ingresos').innerText = formatter.format(ingresosMes);
+
+            // Calcular morosos
+            let morosos = 0;
+            let vencimientosHtml = '';
+            
+            activos.forEach(a => {
+                const infoPago = getEstadoPagoMes(a.id, mesActual);
+                if(infoPago.saldo > 0) {
+                    morosos++;
+                    const cat = appDB.categorias.find(c => c.id === a.categoriaId);
+                    vencimientosHtml += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="py-3"><div class="flex items-center"><img src="https://ui-avatars.com/api/?name=${a.nombre.replace(' ','+')}&background=random" class="w-8 h-8 rounded-full mr-3 shadow-sm"><span class="font-bold text-gray-800">${a.nombre}</span></div></td>
+                            <td class="py-3 text-gray-500">${cat?cat.nombre:'S/C'}</td>
+                            <td class="py-3"><span class="px-2 py-1 rounded text-xs font-bold ${infoPago.estado === 'Parcial' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-700'} border border-transparent hover:border-current">${infoPago.estado} Deuda: ${formatter.format(infoPago.saldo)}</span></td>
+                        </tr>
+                    `;
+                }
+            });
+            document.getElementById('kpi-morosos').innerText = morosos;
+            const tBodyVenc = document.getElementById('dash-vencimientos-table');
+            tBodyVenc.innerHTML = vencimientosHtml || '<tr><td colspan="3" class="py-8 text-center text-green-600 font-bold bg-green-50 rounded-lg"><i class="fas fa-check-circle mr-2 text-2xl mb-2 block"></i>¡Excelente! Todos los alumnos están al día este mes.</td></tr>';
+
+            // 2. Gráfica Chart.js
+            if(chartInstance) chartInstance.destroy();
+            const ctx = document.getElementById('dashChart').getContext('2d');
+            
+            const mesesL = ['Feb', 'Mar', 'Abr', 'May', 'Jun', 'Mes Actual'];
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: mesesL,
+                    datasets: [
+                        { label: 'Ingresos COP', data: [3200000, 3500000, 3100000, 4000000, 3800000, ingresosMes], backgroundColor: '#15803d', yAxisID: 'y' },
+                        { label: 'Promedio Asistencia', data: [110, 115, 120, 118, 125, asisHoy.length || 100], type: 'line', borderColor: '#eab308', borderWidth: 2, yAxisID: 'y1' }
+                    ]
+                },
+                options: { 
+                    responsive: true, maintainAspectRatio: false, 
+                    scales: {
+                        y: { type: 'linear', display: true, position: 'left', ticks: { callback: v => '$'+(v/1000000)+'M' } },
+                        y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false } }
+                    }
+                }
+            });
         }
 
+        /* Funciones de Asistencia */
         function cargarListaAsistencia() {
             const catId = document.getElementById('asist-categoria').value;
             const fecha = document.getElementById('asist-fecha').value;
-            
-            if(!catId || !fecha) return; // Esperar a que seleccione ambos
+            if(!catId || !fecha) return; 
             
             const panel = document.getElementById('panel-lista-asistencia');
             const tbody = document.getElementById('table-asistencia');
-            
-            // Filtrar alumnos activos de la categoría seleccionada
             const alumnosCat = appDB.alumnos.filter(a => a.categoriaId == catId && a.estado === 'Activo');
             
-            if(alumnosCat.length === 0) {
-                showToast('No hay alumnos activos en esta categoría.', 'error');
-                panel.classList.add('hidden');
-                return;
-            }
-
+            if(alumnosCat.length === 0) { showToast('No hay alumnos activos para esta categoría.', 'warning'); panel.classList.add('hidden'); return; }
             panel.classList.remove('hidden');
             
-            // Generar lista interactiva
             tbody.innerHTML = alumnosCat.map(a => {
-                // Verificar si ya hay asistencia guardada para ese dia/alumno
                 const asisPrevia = appDB.asistencias.find(as => as.fecha === fecha && as.alumnoId === a.id);
-                const estadoActual = asisPrevia ? asisPrevia.estado : 'Presente'; // Por defecto presente
-
-                return `
-                <tr class="hover:bg-gray-50" data-alumno-id="${a.id}">
+                const st = asisPrevia ? asisPrevia.estado : 'Presente';
+                return `<tr class="hover:bg-gray-50 border-b" data-alumno-id="${a.id}">
                     <td class="p-4 font-medium text-gray-800">${a.nombre}</td>
                     <td class="p-4 text-center">
-                        <div class="inline-flex rounded-md shadow-sm" role="group">
-                            <button type="button" onclick="setAsistencia(this, 'Presente')" class="px-4 py-1 text-sm font-medium border rounded-l-lg ${estadoActual==='Presente' ? 'bg-green-500 text-white border-green-500' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'}">P</button>
-                            <button type="button" onclick="setAsistencia(this, 'Ausente')" class="px-4 py-1 text-sm font-medium border-t border-b ${estadoActual==='Ausente' ? 'bg-red-500 text-white border-red-500' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'}">A</button>
-                            <button type="button" onclick="setAsistencia(this, 'Excusa')" class="px-4 py-1 text-sm font-medium border rounded-r-lg ${estadoActual==='Excusa' ? 'bg-yellow-500 text-white border-yellow-500' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'}">E</button>
-                        </div>
-                        <input type="hidden" class="asis-val" value="${estadoActual}">
-                    </td>
-                </tr>
-                `
+                        <select class="asis-sel border rounded p-1.5 text-sm ${st==='Presente'?'bg-green-50 text-green-700 font-bold border-green-200':(st==='Ausente'?'bg-red-50 text-red-700 font-bold border-red-200':'bg-yellow-50 text-yellow-700 font-bold border-yellow-200')} transition-colors">
+                            <option value="Presente" ${st==='Presente'?'selected':''}>Presente</option>
+                            <option value="Ausente" ${st==='Ausente'?'selected':''}>Ausente</option>
+                            <option value="Excusa" ${st==='Excusa'?'selected':''}>Excusa</option>
+                        </select>
+                    </td></tr>`;
             }).join('');
-        }
-
-        // Función para la UI de los botones de asistencia
-        function setAsistencia(btn, estado) {
-            const group = btn.parentElement;
-            // Resetear todos los botones del grupo
-            group.children[0].className = "px-4 py-1 text-sm font-medium border rounded-l-lg bg-white text-gray-700 border-gray-200 hover:bg-gray-100";
-            group.children[1].className = "px-4 py-1 text-sm font-medium border-t border-b bg-white text-gray-700 border-gray-200 hover:bg-gray-100";
-            group.children[2].className = "px-4 py-1 text-sm font-medium border rounded-r-lg bg-white text-gray-700 border-gray-200 hover:bg-gray-100";
-            
-            // Activar el seleccionado
-            if(estado === 'Presente') btn.className = "px-4 py-1 text-sm font-medium border rounded-l-lg bg-green-500 text-white border-green-500";
-            if(estado === 'Ausente') btn.className = "px-4 py-1 text-sm font-medium border-t border-b bg-red-500 text-white border-red-500";
-            if(estado === 'Excusa') btn.className = "px-4 py-1 text-sm font-medium border rounded-r-lg bg-yellow-500 text-white border-yellow-500";
-            
-            // Guardar valor en el input oculto
-            group.nextElementSibling.value = estado;
         }
 
         function guardarAsistencia() {
             const fecha = document.getElementById('asist-fecha').value;
-            const filas = document.querySelectorAll('#table-asistencia tr');
-            let guardados = 0;
-
-            filas.forEach(fila => {
+            document.querySelectorAll('#table-asistencia tr').forEach(fila => {
                 const alumnoId = parseInt(fila.getAttribute('data-alumno-id'));
-                const estado = fila.querySelector('.asis-val').value;
-                
-                // Buscar si ya existe para actualizar, sino agregar
+                const estado = fila.querySelector('.asis-sel').value;
                 const idx = appDB.asistencias.findIndex(a => a.fecha === fecha && a.alumnoId === alumnoId);
-                if(idx >= 0) {
-                    appDB.asistencias[idx].estado = estado;
-                } else {
-                    appDB.asistencias.push({ fecha, alumnoId, estado });
-                }
-                guardados++;
+                if(idx >= 0) appDB.asistencias[idx].estado = estado;
+                else appDB.asistencias.push({ id: Date.now()+Math.random(), fecha, alumnoId, estado });
             });
+            showToast(`Asistencia guardada con éxito`);
+            renderDashboard();
+        }
 
-            showToast(`Asistencia guardada (${guardados} registros)`, 'success');
+        /* Funciones Categorias */
+        function renderCategorias() {
+            document.getElementById('table-categorias').innerHTML = appDB.categorias.map(cat => {
+                const count = appDB.alumnos.filter(a=>a.categoriaId === cat.id).length;
+                return `<tr class="border-b hover:bg-gray-50 transition">
+                    <td class="p-4 font-bold text-gray-800">${cat.nombre}</td>
+                    <td class="p-4 text-gray-600">${cat.desc}</td>
+                    <td class="p-4"><span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold">${count} Alumnos</span></td>
+                    <td class="p-4 text-right"><button onclick="eliminarCategoria(${cat.id})" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded transition"><i class="fas fa-trash"></i></button></td>
+                </tr>`;
+            }).join('');
+        }
+        function openFormCategoria() {
+            const html = `
+                <form onsubmit="guardarCategoria(event)">
+                    <div class="mb-4"><label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label><input type="text" id="catN" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-primary focus:border-primary"></div>
+                    <div class="mb-5"><label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label><input type="text" id="catD" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-primary focus:border-primary"></div>
+                    <button type="submit" class="w-full bg-primary hover:bg-primaryLight text-white py-2 rounded-lg font-bold transition shadow">Guardar Categoría</button>
+                </form>`;
+            openModal('Nueva Categoría', html);
+        }
+        function guardarCategoria(e) {
+            e.preventDefault();
+            appDB.categorias.push({ id: Date.now(), nombre: document.getElementById('catN').value, desc: document.getElementById('catD').value });
+            closeModal(); renderCategorias(); showToast('Categoría creada exitosamente');
+        }
+        function eliminarCategoria(id) {
+            if(appDB.alumnos.some(a => a.categoriaId === id)) return showToast('No puedes eliminarla porque hay alumnos asignados a esta categoría.', 'error');
+            appDB.categorias = appDB.categorias.filter(c => c.id !== id);
+            renderCategorias(); showToast('Categoría eliminada');
+        }
+
+        /* Funciones Entrenadores */
+        function renderEntrenadores() {
+            document.getElementById('grid-entrenadores').innerHTML = appDB.entrenadores.map(e => `
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
+                    <div class="w-16 h-16 rounded-full bg-secondary bg-opacity-20 flex items-center justify-center text-yellow-600 text-2xl"><i class="fas fa-whistle"></i></div>
+                    <div><h3 class="font-bold text-lg text-gray-800">${e.nombre}</h3><p class="text-xs text-primary font-bold bg-green-50 inline-block px-2 py-0.5 rounded mt-1">${e.especialidad}</p><p class="text-sm text-gray-500 mt-2"><i class="fas fa-phone mr-1"></i> ${e.tel}</p></div>
+                </div>`).join('');
         }
 
     </script>
